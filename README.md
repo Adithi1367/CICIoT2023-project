@@ -1,100 +1,37 @@
-# CICIoT2023 IoT Intrusion Detection System
+# CICIoT2023 - IoT Network Intrusion Detection System
 
-A Machine Learning-based cybersecurity system that detects and classifies IoT network traffic into multiple attack categories using the CICIoT2023 dataset.
-
-The system is trained on real network flow features and deployed as a Flask API for real-time predictions.
+A Machine Learning-based Intrusion Detection System (IDS) built using the CICIoT2023 dataset. Detects and classifies IoT network traffic into multiple attack categories using XGBoost.
 
 ---
 
-##  Dataset
+## Dataset
 
-### CICIoT2023 (Cybersecurity IoT Dataset)
+The dataset is **not included** in this repo. Download from:
+- https://www.unb.ca/cic/datasets/iotdataset-2023.html
 
-- Source: CIC (Canadian Institute for Cybersecurity)
-- Samples: ~134,000+ (test/validation subset used)
-- Features: 39 network flow features
-- Classes: 8 attack categories
+After downloading, place files here:
 
-### Attack Types:
-- Benign  
-- DDoS  
-- DoS  
-- Mirai  
-- Recon  
-- Spoofing  
-- BruteForce  
-- Web-based  
+```
+data/
+├── train.csv
+├── test.csv
+└── validation.csv
+```
+
+- 39 network flow features
+- Classes: Benign, DDoS, DoS, Mirai, Recon, Spoofing, BruteForce, Web-based attacks
 
 ---
 
-##  Objective
+## Project Structure
 
-To build a machine learning system that can:
-
-- Detect malicious IoT network traffic
-- Classify attacks into multiple categories
-- Support real-time prediction through an API
-
----
-
-##  Machine Learning Pipeline
-
-### Steps:
-1. Data Loading (CSV format)
-2. Data Cleaning (handling NaN & infinite values)
-3. Feature Selection (39 network features)
-4. Label Encoding (attack classes)
-5. Feature Scaling (StandardScaler)
-6. Model Training (XGBoost / Random Forest)
-7. Model Evaluation:
-   - Accuracy
-   - Precision
-   - Recall
-   - F1-score
-   - Confusion Matrix
-
----
-
-## Model Performance
-
-- **Accuracy:** ~85%
-- Strong classes:
-  - Mirai → F1 = 1.00
-  - DDoS → F1 = 0.92
-  - Spoofing → F1 = 0.90
-
-- Weak classes:
-  - BruteForce → Low recall
-  - Web-based → Low precision/recall
-
----
-
-##  Tech Stack
-
-- Python 
-- Pandas / NumPy
-- Scikit-learn
-- XGBoost
-- Flask (API deployment)
-- Joblib (model saving)
-
----
-
-##  Project Structure
-
-```text
+```
 ciciot2023_project/
-│
 ├── data/
-│   ├── train.csv
-│   ├── test.csv
-│   └── validation.csv
-│
 ├── models/
 │   ├── intrusion_model.pkl
 │   ├── scaler.pkl
 │   └── label_encoder.pkl
-│
 ├── train.py
 ├── evaluate.py
 ├── predict.py
@@ -102,3 +39,66 @@ ciciot2023_project/
 ├── app.py
 ├── requirements.txt
 └── README.md
+```
+
+---
+
+## Setup & Usage
+
+```bash
+pip install -r requirements.txt
+python train.py        # Train and save model
+python evaluate.py     # Accuracy, F1, confusion matrix
+python predict.py      # Run predictions
+python app.py          # Start Flask API at http://127.0.0.1:5000
+```
+
+---
+
+## Model Performance
+
+| Class | F1-Score |
+|-------|----------|
+| Mirai | 1.00 |
+| DDoS | 0.92 |
+| Spoofing | 0.90 |
+| BruteForce | Low (class imbalance) |
+
+**Overall Accuracy: 85%**
+
+---
+
+## API Usage
+
+`POST http://127.0.0.1:5000/predict`
+
+```json
+{
+  "Header_Length": 54,
+  "Protocol Type": 6,
+  "Time_To_Live": 64,
+  "Rate": 120,
+  "syn_flag_number": 1,
+  "ack_flag_number": 1,
+  "TCP": 1,
+  "HTTP": 1
+}
+```
+
+Response:
+```json
+{ "prediction": "DDoS" }
+```
+
+---
+
+## Tech Stack
+
+Python, Pandas, NumPy, Scikit-learn, XGBoost, Flask, Joblib
+
+---
+
+## Known Issues
+
+- Class imbalance affects BruteForce and Web-based attack detection
+- Feature schema must match training data for predictions
